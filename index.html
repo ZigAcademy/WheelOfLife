@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/png" href="toolbox.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Wheel of Life</title>
+
+<style>
+    /* Safiro fonts from local folder */
+    @font-face {
+        font-family: 'Safiro-Regular';
+        src: url('Safiro-Regular.otf') format('opentype');
+    }
+    @font-face {
+        font-family: 'Safiro-Bold';
+        src: url('Safiro-Bold.otf') format('opentype');
+    }
+    @font-face {
+        font-family: 'Safiro-SemiBold';
+        src: url('Safiro-SemiBold.otf') format('opentype');
+    }
+
+    body {
+        font-family: 'Safiro-Regular', sans-serif;
+        background-color: #EDF3F9;
+        color: #EDF3F9;
+        text-align: center;
+        padding: 20px;
+        margin-bottom: 60px;
+        position: relative;
+        min-height: 100vh;
+    }
+
+    /* Zig logo styling */
+    #zigLogo {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        width: 120px;
+        height: auto;
+    }
+
+    canvas {
+        margin-top: 20px;
+        background-color: white;
+        border: 3px solid #0000D0;
+    }
+
+    #info {
+        margin: 20px;
+        font-size: 1.1em;
+    }
+
+    #footer {
+        position: absolute;
+        left: 20px;
+        bottom: 20px;
+        font-size: 24px;
+        font-family: 'Safiro-Regular', sans-serif;
+        color: #001246;
+    }
+
+    #printButton {
+        display: block;
+        width: 200px;
+        padding: 10px 20px;
+        background-color: #0000D0;
+        color: white;
+        font-size: 18px;
+        font-family: 'Safiro-Bold', sans-serif;
+        border: none;
+        cursor: pointer;
+        border-radius: 5px;
+        margin: 30px auto 0;
+    }
+
+    #printButton:hover {
+        background-color: #1F59FF;
+    }
+
+    .bold {
+        font-weight: 600;
+    }
+</style>
+</head>
+<body>
+    <!-- Zig Logo -->
+    <img id="zigLogo" src="logo.png" alt="Zig Logo">
+
+    <div style="border: 3px solid #0000D0; background-color: white; padding: 20px; width: 500px; border-radius: 10px; margin: 0 auto;">
+        <h1 style="color: #1F59FF; font-family: 'Safiro-Bold';">Interactive Wheel of Life</h1>
+        <p style="color: #364F6B; font-family: 'Safiro-Regular';">
+            Review the 8 categories of the wheel – take a moment to reflect on how satisfied you are with these 8 elements in your life.<br>
+            Click on the segments to adjust satisfaction levels (1-10) for each area.
+        </p>
+        <div id="info">
+            <span id="selectedArea" class="bold" style="color: #0000D0;">Currently editing: None</span>
+        </div>
+    </div>
+
+    <canvas id="wheelCanvas" width="800" height="800"></canvas>
+
+    <div id="footer">
+        © Tim Vos
+    </div>
+
+    <button id="printButton">Print to PDF</button>
+
+    <a href="https://zigacademy.github.io/Toolbox/" target="_blank">
+        <button style="background-color: #0000D0; color: white; font-size: 14px; padding: 8px 16px; border: none; border-radius: 5px; cursor: pointer; position: absolute; bottom: 20px; right: 20px;">
+            Go to Toolbox
+        </button>
+    </a>
+
+<script>
+    const canvas = document.getElementById('wheelCanvas');
+    const ctx = canvas.getContext('2d');
+    const selectedAreaInfo = document.getElementById('selectedArea');
+
+    const areas = [
+        "Significant Other",
+        "Personal Growth",
+        "Fun & Leisure",
+        "Home Environment",
+        "Career",
+        "Money",
+        "Health",
+        "Friends & Family"
+    ];
+
+    const values = new Array(areas.length).fill(1);
+    const colors = [
+        '#E57373',
+        '#F8C8D6',
+        '#D9D6F8',
+        '#A3EAF9',
+        '#73F2B1',
+        '#C4F986',
+        '#F8F59E',
+        '#FBC88E'
+    ];
+
+    const maxRadius = 250;
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const angleStep = (2 * Math.PI) / areas.length;
+    const outerMargin = 40;
+
+    function drawWheel() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = 0; i < areas.length; i++) {
+            const startAngle = i * angleStep;
+            const endAngle = startAngle + angleStep;
+
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.arc(centerX, centerY, maxRadius, startAngle, endAngle);
+            ctx.closePath();
+            ctx.fillStyle = 'white';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.arc(centerX, centerY, (maxRadius / 10) * values[i], startAngle, endAngle);
+            ctx.closePath();
+            ctx.fillStyle = colors[i];
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.arc(centerX, centerY, maxRadius, startAngle, endAngle);
+            ctx.strokeStyle = '#ccc';
+            ctx.stroke();
+        }
+
+        for (let i = 1; i <= 10; i++) {
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, (maxRadius / 10) * i, 0, 2 * Math.PI);
+            ctx.strokeStyle = '#eee';
+            ctx.stroke();
+        }
+
+        for (let i = 0; i < areas.length; i++) {
+            const labelAngle = i * angleStep + angleStep / 2;
+            const labelRadius = maxRadius + outerMargin;
+            const labelX = centerX + labelRadius * Math.cos(labelAngle);
+            const labelY = centerY + labelRadius * Math.sin(labelAngle);
+
+            ctx.font = 'bold 16px Safiro-Regular';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#364F6B';
+
+            const lines = splitTextToFit(areas[i], 15);
+            const textHeight = 20;
+            lines.forEach((line, index) => {
+                ctx.fillText(line, labelX, labelY + (index * textHeight));
+            });
+        }
+    }
+
+    function splitTextToFit(text, maxLength) {
+        const words = text.split(' ');
+        const lines = [];
+        let currentLine = '';
+        words.forEach(word => {
+            if (currentLine.length + word.length + 1 <= maxLength) {
+                currentLine += (currentLine ? ' ' : '') + word;
+            } else {
+                lines.push(currentLine);
+                currentLine = word;
+            }
+        });
+        if (currentLine) lines.push(currentLine);
+        return lines;
+    }
+
+    function getClickedSegmentAndLevel(x, y) {
+        const dx = x - centerX;
+        const dy = y - centerY;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        const angle = (Math.atan2(dy, dx) + 2 * Math.PI) % (2 * Math.PI);
+
+        const segmentIndex = Math.floor(angle / angleStep) % areas.length;
+        const level = Math.ceil((distance / maxRadius) * 10);
+
+        return {
+            segment: segmentIndex,
+            level: Math.min(Math.max(level, 1), 10),
+        };
+    }
+
+    canvas.addEventListener('click', (event) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+
+        const { segment, level } = getClickedSegmentAndLevel(x, y);
+
+        values[segment] = level;
+        selectedAreaInfo.innerHTML = `Currently editing: <span class="bold">${areas[segment]} (Satisfaction level: ${level})</span>`;
+
+        drawWheel();
+    });
+
+    drawWheel();
+
+    document.getElementById('printButton').addEventListener('click', () => {
+        window.print();
+    });
+</script>
+</body>
